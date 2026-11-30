@@ -19,6 +19,7 @@ export const faAF = {
   hero: {
     privacyBadge: "پردازش روی دستگاه شما — هیچ فایلی آپلود نمی‌شود",
     title: "حذف متادیتای پنهان و نشانه‌های هوش مصنوعی از تصاویر.",
+    titleHighlight: "نشانه‌های هوش مصنوعی",
     subtitle:
       "اطلاعات EXIF، XMP، برچسب IPTC DigitalSourceType، مدارک C2PA و پرامپت‌های Stable Diffusion یا ComfyUI را ۱۰۰٪ به‌صورت محلی در مرورگر خود بررسی و پاک کنید.",
   },

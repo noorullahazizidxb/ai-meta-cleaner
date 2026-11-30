@@ -91,4 +91,47 @@ describe("WebP metadata handler", () => {
   it("throws CorruptImageError on truncated WebP", () => {
     expect(() => inspectImage(fixture.subarray(0, 20))).toThrow(CorruptImageError);
   });
+
+  it("drops unknown RIFF chunks and trailing bytes after RIFF size while preserving pixels", async () => {
+    const simpleWebp = await sharp({
+      create: { width: 8, height: 8, channels: 3, background: { r: 70, g: 130, b: 220 } },
+    })
+      .webp({ lossless: true })
+      .toBuffer();
+
+    // Build an unknown chunk "JUNK" containing AI marker
+    const junkPayload = Buffer.from("trainedAlgorithmicMedia unknown chunk", "utf8");
+    const pad = junkPayload.length % 2 === 1 ? Buffer.alloc(1, 0) : Buffer.alloc(0);
+    const junkHeader = Buffer.alloc(8);
+    junkHeader.write("JUNK", 0, "ascii");
+    junkHeader.writeUInt32LE(junkPayload.length, 4);
+    const junkChunk = Buffer.concat([junkHeader, junkPayload, pad]);
+
+    // Update RIFF size to include JUNK chunk, then append extra bytes AFTER the RIFF size
+    const withUnknown = Buffer.concat([simpleWebp, junkChunk]);
+    withUnknown.writeUInt32LE(withUnknown.length - 8, 4);
+
+    const trailing = Buffer.from("c2pa appended outside riff size", "utf8");
+    const combined = new Uint8Array(Buffer.concat([withUnknown, trailing]));
+
+    const inspection = inspectImage(combined);
+    expect(
+      inspection.entries.some(
+        (e) => e.label === "WebP Chunk (JUNK)" && e.aiSignal
+      )
+    ).toBe(true);
+    expect(
+      inspection.entries.some(
+        (e) => e.label === "Trailing data after RIFF" && e.aiSignal
+      )
+    ).toBe(true);
+
+    const stripped = stripImage(combined, { keepIcc: true });
+    expect(stripped.removed).toHaveLength(2);
+    expect(Buffer.compare(stripped.bytes, simpleWebp)).toBe(0);
+
+    const origRaw = await sharp(simpleWebp).raw().toBuffer();
+    const cleanRaw = await sharp(stripped.bytes).raw().toBuffer();
+    expect(Buffer.compare(origRaw, cleanRaw)).toBe(0);
+  });
 });

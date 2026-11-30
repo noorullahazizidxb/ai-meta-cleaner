@@ -98,12 +98,12 @@ export function FileCard({
               </Badge>
 
               {item.status === "cleaned" ? (
-                <Badge className="gap-1 rounded-md border border-emerald-600/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-300">
+                <Badge className="gap-1 rounded-md border border-emerald-600/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-300">
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
                   <span>{t.fileCard.cleanBadge}</span>
                 </Badge>
               ) : item.aiSignals > 0 ? (
-                <Badge className="gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300">
+                <Badge className="gap-1 rounded-md border border-rose-500/40 bg-rose-500/12 px-2 py-0.5 text-xs font-medium text-rose-800 dark:border-rose-400/35 dark:bg-rose-400/15 dark:text-rose-200">
                   <ShieldAlert className="size-3.5" aria-hidden="true" />
                   <span>{aiBadgeText}</span>
                 </Badge>
@@ -126,7 +126,7 @@ export function FileCard({
                     <strong className="font-semibold text-foreground">
                       {formatBytes(item.cleanedSize, locale)}
                     </strong>{" "}
-                    <span className="text-emerald-700 dark:text-emerald-300">
+                    <span className="text-emerald-800 dark:text-emerald-300">
                       ({formatPercentDiff(item.originalSize, item.cleanedSize, locale)})
                     </span>
                   </>
@@ -168,7 +168,7 @@ export function FileCard({
             </div>
 
             {item.reencoded ? (
-              <p className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
+              <p className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-900 dark:bg-sky-400/10 dark:text-sky-200">
                 <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{t.fileCard.reencodedNotice}</span>
               </p>

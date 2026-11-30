@@ -15,6 +15,7 @@ interface OptionsToolbarProps {
   hasCleanableFiles: boolean;
   hasCleanedFiles: boolean;
   isBusy: boolean;
+  isCleaning: boolean;
   onCleanAll: () => void;
   onDownloadZip: () => void;
   onClearAll: () => void;
@@ -29,6 +30,7 @@ export function OptionsToolbar({
   hasCleanableFiles,
   hasCleanedFiles,
   isBusy,
+  isCleaning,
   onCleanAll,
   onDownloadZip,
   onClearAll,
@@ -91,7 +93,7 @@ export function OptionsToolbar({
             className="min-h-11 gap-2 rounded-xl px-4 font-medium"
           >
             <Eraser className="size-4" aria-hidden="true" />
-            <span>{isBusy ? t.actions.cleaning : t.actions.cleanAll}</span>
+            <span>{isCleaning ? t.actions.cleaning : t.actions.cleanAll}</span>
           </Button>
 
           <Button

@@ -1,5 +1,5 @@
 import { detectAiSignal } from "./ai-signals";
-import { truncateValue } from "./bytes";
+import { extractPrintableStrings, truncateValue } from "./bytes";
 import type { MetadataEntry, MetadataKind } from "./types";
 
 export interface EntryInput {
@@ -39,4 +39,19 @@ export function createMetadataEntry(input: EntryInput): MetadataEntry {
   }
 
   return entry;
+}
+
+/**
+ * Create a metadata entry describing trailing bytes found after a container's logical end.
+ */
+export function createTrailingDataEntry(
+  label: string,
+  trailing: Uint8Array
+): MetadataEntry {
+  return createMetadataEntry({
+    kind: "other",
+    label,
+    rawValue: extractPrintableStrings(trailing, 2),
+    size: trailing.length,
+  });
 }

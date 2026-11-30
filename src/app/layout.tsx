@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Vazirmatn } from "next/font/google";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
+import { BRAND_TOKENS } from "@/config/tokens";
 import { I18nProvider } from "@/i18n/provider";
 import "./globals.css";
 
@@ -17,6 +18,13 @@ const vazirmatn = Vazirmatn({
 
 const googleVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BRAND_TOKENS.light.bg },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_TOKENS.dark.bg },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -35,14 +43,34 @@ export const metadata: Metadata = {
     title: `${siteConfig.name} — ${siteConfig.brand}`,
     description: siteConfig.description,
     url: "/",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.name} — ${siteConfig.brand}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.name} — ${siteConfig.brand}`,
     description: siteConfig.description,
+    images: [
+      {
+        url: "/og-image.png",
+        alt: `${siteConfig.name} — ${siteConfig.brand}`,
+      },
+    ],
   },
   icons: {
-    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
@@ -53,6 +81,8 @@ const webApplicationJsonLd = {
   name: siteConfig.name,
   url: siteConfig.url,
   description: siteConfig.description,
+  image: `${siteConfig.url}/og-image.png`,
+  logo: `${siteConfig.url}/icon-512.png`,
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: {
@@ -64,6 +94,7 @@ const webApplicationJsonLd = {
     "@type": "Organization",
     name: siteConfig.brand,
     url: siteConfig.links.devminds,
+    logo: `${siteConfig.url}/icon-512.png`,
   },
 };
 

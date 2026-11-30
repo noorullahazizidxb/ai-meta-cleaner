@@ -122,4 +122,32 @@ describe("PNG metadata handler", () => {
     const truncated = fixture.subarray(0, 24);
     expect(() => inspectImage(truncated)).toThrow(CorruptImageError);
   });
+
+  it("drops trailing data after IEND and preserves pixels", async () => {
+    const cleanBase = await sharp({
+      create: { width: 8, height: 8, channels: 3, background: { r: 25, g: 160, b: 95 } },
+    })
+      .png()
+      .toBuffer();
+
+    const appended = Buffer.from("c2pa trainedAlgorithmicMedia trailing after IEND", "utf8");
+    const withTrailing = new Uint8Array(Buffer.concat([cleanBase, appended]));
+
+    const inspection = inspectImage(withTrailing);
+    const trailingEntry = inspection.entries.find(
+      (e) => e.label === "Trailing data after IEND"
+    );
+    expect(trailingEntry).toBeDefined();
+    expect(trailingEntry?.kind).toBe("other");
+    expect(trailingEntry?.aiSignal).toBe(true);
+
+    const stripped = stripImage(withTrailing, { keepIcc: true });
+    expect(stripped.removed.some((e) => e.label === "Trailing data after IEND")).toBe(true);
+    expect(Buffer.from(stripped.bytes).toString("latin1")).not.toContain("c2pa");
+    expect(Buffer.compare(stripped.bytes, cleanBase)).toBe(0);
+
+    const origRaw = await sharp(cleanBase).raw().toBuffer();
+    const cleanRaw = await sharp(stripped.bytes).raw().toBuffer();
+    expect(Buffer.compare(origRaw, cleanRaw)).toBe(0);
+  });
 });

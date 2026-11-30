@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { siteConfig } from "@/config/site";
 import { useT } from "@/i18n/provider";
 
@@ -14,16 +15,8 @@ export function Footer({ onOpenFeedback }: FooterProps) {
   return (
     <footer className="mt-auto border-t border-border/70 py-8">
       <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
-        <div className="flex items-center gap-3">
-          {/* Logo slot */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.svg"
-            alt=""
-            width={28}
-            height={28}
-            className="size-7 rounded-lg"
-          />
+        <div className="flex flex-col items-start gap-2.5">
+          <BrandLogo variant="footer" />
           <div className="text-xs text-muted-foreground sm:text-sm">
             <span>{t.footer.builtBy} </span>
             <a

@@ -19,6 +19,7 @@ export const en = {
   hero: {
     privacyBadge: "Processed on your device — nothing is uploaded",
     title: "Strip AI & hidden image metadata.",
+    titleHighlight: "AI & hidden",
     subtitle:
       "Inspect and remove EXIF, XMP, IPTC DigitalSourceType, C2PA Content Credentials, and Stable Diffusion or ComfyUI prompt chunks — 100% locally in your browser.",
   },

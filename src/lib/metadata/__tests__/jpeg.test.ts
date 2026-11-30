@@ -3,6 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { CorruptImageError, inspectImage, stripImage } from "../index";
+import { executeClean } from "../../processor";
 
 const FIXTURE_PATH = path.resolve(__dirname, "fixtures/ai-firefly.jpg");
 
@@ -127,5 +128,94 @@ describe("JPEG metadata handler", () => {
     expect(() => inspectImage(new Uint8Array([0xff, 0xd8, 0xff, 0x00]))).toThrow(
       CorruptImageError
     );
+  });
+
+  it("removes trailing bytes after EOI containing C2PA/trainedAlgorithmicMedia and preserves pixels", async () => {
+    const cleanBase = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: { r: 40, g: 120, b: 200 } },
+    })
+      .jpeg({ quality: 90 })
+      .toBuffer();
+
+    const appended = Buffer.concat([
+      Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x10]),
+      Buffer.from("c2pa trainedAlgorithmicMedia MPF secondary image", "utf8"),
+      Buffer.from([0xff, 0xd9]),
+    ]);
+    const withTrailing = new Uint8Array(Buffer.concat([cleanBase, appended]));
+
+    const inspection = inspectImage(withTrailing);
+    const trailingEntry = inspection.entries.find(
+      (e) => e.label === "Trailing data after EOI"
+    );
+    expect(trailingEntry).toBeDefined();
+    expect(trailingEntry?.kind).toBe("other");
+    expect(trailingEntry?.aiSignal).toBe(true);
+    expect(trailingEntry?.size).toBe(appended.length);
+
+    const stripped = stripImage(withTrailing, { keepIcc: true });
+    expect(stripped.removed.some((e) => e.label === "Trailing data after EOI")).toBe(true);
+    expect(stripped.bytes[stripped.bytes.length - 2]).toBe(0xff);
+    expect(stripped.bytes[stripped.bytes.length - 1]).toBe(0xd9);
+
+    const latin1 = Buffer.from(stripped.bytes).toString("latin1").toLowerCase();
+    expect(latin1).not.toContain("c2pa");
+    expect(latin1).not.toContain("trainedalgorithmicmedia");
+
+    const origRaw = await sharp(cleanBase).raw().toBuffer();
+    const cleanRaw = await sharp(stripped.bytes).raw().toBuffer();
+    expect(Buffer.compare(origRaw, cleanRaw)).toBe(0);
+
+    // Verify worker executeClean also surfaces the removed trailing entry
+    const workerRes = await executeClean({
+      bytes: withTrailing,
+      keepIcc: true,
+      reencodeFallback: false,
+      format: "jpeg",
+      entries: inspection.entries,
+    });
+    expect(workerRes.removed.some((e) => e.label === "Trailing data after EOI")).toBe(true);
+    expect(Buffer.compare(workerRes.bytes, stripped.bytes)).toBe(0);
+  });
+
+  it("handles progressive JPEGs, inter-scan metadata, and RST/byte-stuffed entropy data", async () => {
+    const progressive = await sharp({
+      create: { width: 24, height: 24, channels: 3, background: { r: 90, g: 180, b: 60 } },
+    })
+      .jpeg({ quality: 88, progressive: true })
+      .toBuffer();
+
+    // Inject a COM segment right before the second SOS in the progressive stream
+    const firstSos = progressive.indexOf(Buffer.from([0xff, 0xda]));
+    const secondSos = progressive.indexOf(Buffer.from([0xff, 0xda]), firstSos + 2);
+    expect(secondSos).toBeGreaterThan(firstSos);
+
+    const comPayload = Buffer.from("Inter-scan Made with AI comment", "utf8");
+    const comSeg = Buffer.alloc(4 + comPayload.length);
+    comSeg[0] = 0xff;
+    comSeg[1] = 0xfe;
+    comSeg.writeUInt16BE(2 + comPayload.length, 2);
+    comPayload.copy(comSeg, 4);
+
+    const trailing = Buffer.from("c2pa trailing bytes", "utf8");
+    const mutated = new Uint8Array(
+      Buffer.concat([
+        progressive.subarray(0, secondSos),
+        comSeg,
+        progressive.subarray(secondSos),
+        trailing,
+      ])
+    );
+
+    const inspection = inspectImage(mutated);
+    expect(inspection.entries.some((e) => e.kind === "comment" && e.aiSignal)).toBe(true);
+    expect(inspection.entries.some((e) => e.label === "Trailing data after EOI" && e.aiSignal)).toBe(true);
+
+    const stripped = stripImage(mutated, { keepIcc: true });
+    expect(inspectImage(stripped.bytes).entries).toHaveLength(0);
+
+    const origRaw = await sharp(progressive).raw().toBuffer();
+    const cleanRaw = await sharp(stripped.bytes).raw().toBuffer();
+    expect(Buffer.compare(origRaw, cleanRaw)).toBe(0);
   });
 });

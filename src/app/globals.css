@@ -10,9 +10,8 @@
   --font-sans: var(--font-app-sans);
   --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
   --font-heading: var(--font-app-sans);
-  --color-brand-emerald: var(--brand-emerald);
-  --color-brand-emerald-bright: var(--brand-emerald-bright);
-  --color-brand-gold: var(--brand-gold);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-2: var(--brand-accent-2);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -42,74 +41,88 @@
   --font-system-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-app-sans: var(--font-system-sans);
 
-  /* Light mode — Apple HIG neutral + DevMinds emerald/gold (WCAG AA checked) */
-  --background: #f5f5f7;
-  --foreground: #1d1d1f;
-  --card: rgba(255, 255, 255, 0.78);
-  --card-foreground: #1d1d1f;
-  --popover: #ffffff;
-  --popover-foreground: #1d1d1f;
-  /* #276e53 on #f5f5f7 and with #ffffff text achieves > 5.8:1 contrast */
-  --primary: #276e53;
+  /* Brand preset — Light (DevMinds cream + electric blue/cyan) */
+  --bg: #FAF8F4;
+  --surface: #ffffff;
+  --brand-accent: #0a4fe0;
+  --brand-accent-2: #0ccaf0;
+  --brand-text-grad-start: #1d4fe6;
+  --brand-text-grad-end: #6a1fd2;
+  --brand-text-gradient: linear-gradient(90deg, var(--brand-text-grad-start), var(--brand-text-grad-end));
+  --brand-text: #0A0D14;
+  --brand-muted: #5b6170;
+  --brand-border: rgba(10, 13, 20, 0.08);
+
+  /* Shadcn semantic mappings (WCAG AA checked) */
+  --background: var(--bg);
+  --foreground: var(--brand-text);
+  --card: rgba(255, 255, 255, 0.85);
+  --card-foreground: var(--brand-text);
+  --popover: var(--surface);
+  --popover-foreground: var(--brand-text);
+  /* #ffffff on #0a4fe0 achieves > 6.5:1 contrast */
+  --primary: var(--brand-accent);
   --primary-foreground: #ffffff;
-  --secondary: rgba(29, 29, 31, 0.06);
-  --secondary-foreground: #1d1d1f;
-  --muted: rgba(29, 29, 31, 0.055);
-  --muted-foreground: #52525b;
-  --accent: rgba(61, 143, 111, 0.12);
-  --accent-foreground: #1f5c45;
+  --secondary: rgba(10, 13, 20, 0.06);
+  --secondary-foreground: var(--brand-text);
+  --muted: rgba(10, 13, 20, 0.05);
+  --muted-foreground: var(--brand-muted);
+  --accent: rgba(10, 79, 224, 0.10);
+  --accent-foreground: var(--brand-accent);
   --destructive: #c42b1c;
-  --border: rgba(0, 0, 0, 0.08);
-  --input: rgba(0, 0, 0, 0.12);
-  --ring: #276e53;
+  --border: var(--brand-border);
+  --input: rgba(10, 13, 20, 0.14);
+  --ring: var(--brand-accent);
   --radius: 1rem;
 
-  --brand-emerald: #3d8f6f;
-  --brand-emerald-bright: #276e53;
-  --brand-gold: #946b00;
-  --brand-gold-raw: #d4a017;
-
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.06);
-  --ambient-glow-1: rgba(61, 143, 111, 0.12);
-  --ambient-glow-2: rgba(212, 160, 23, 0.09);
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.94);
+  --glass-border: var(--brand-border);
+  --glass-shadow: 0 1px 2px rgba(10, 13, 20, 0.04), 0 12px 32px rgba(10, 13, 20, 0.06);
+  --ambient-glow-1: rgba(10, 79, 224, 0.10);
+  --ambient-glow-2: rgba(12, 202, 240, 0.10);
 }
 
 .dark {
-  /* Dark mode — DevMinds Void + Apple vibrancy */
-  --background: #07090c;
-  --foreground: #f4f6f8;
-  --card: rgba(18, 22, 28, 0.72);
-  --card-foreground: #f4f6f8;
-  --popover: #11151b;
-  --popover-foreground: #f4f6f8;
-  /* #5fbf98 on #07090c is > 9:1; dark #07090c text on #5fbf98 button is > 8.5:1 */
-  --primary: #5fbf98;
-  --primary-foreground: #07090c;
-  --secondary: rgba(244, 246, 248, 0.08);
-  --secondary-foreground: #f4f6f8;
-  --muted: rgba(244, 246, 248, 0.06);
-  --muted-foreground: #9ca3af;
-  --accent: rgba(95, 191, 152, 0.14);
-  --accent-foreground: #7ed4b2;
+  /* Brand preset — Dark (DevMinds navy + amber/orange) */
+  --bg: #0A0D14;
+  --surface: rgba(255, 255, 255, 0.03);
+  --brand-accent: #ff6a00;
+  --brand-accent-2: #ffbe0b;
+  --brand-text-grad-start: #ffa31a;
+  --brand-text-grad-end: #ff6a00;
+  --brand-text-gradient: linear-gradient(90deg, var(--brand-text-grad-start), var(--brand-text-grad-end));
+  --brand-text: #ececec;
+  --brand-muted: #9aa3b2;
+  --brand-border: rgba(255, 255, 255, 0.08);
+
+  /* Shadcn semantic mappings (WCAG AA checked) */
+  --background: var(--bg);
+  --foreground: var(--brand-text);
+  --card: var(--surface);
+  --card-foreground: var(--brand-text);
+  --popover: #121722;
+  --popover-foreground: var(--brand-text);
+  /* #0A0D14 on #ff6a00 achieves 6.7:1 contrast (white text on #ff6a00 fails AA) */
+  --primary: var(--brand-accent);
+  --primary-foreground: #0A0D14;
+  --secondary: rgba(236, 236, 236, 0.08);
+  --secondary-foreground: var(--brand-text);
+  --muted: rgba(236, 236, 236, 0.06);
+  --muted-foreground: var(--brand-muted);
+  --accent: rgba(255, 106, 0, 0.14);
+  --accent-foreground: #ffa31a;
   --destructive: #f87171;
-  --border: rgba(255, 255, 255, 0.08);
+  --border: var(--brand-border);
   --input: rgba(255, 255, 255, 0.14);
-  --ring: #5fbf98;
+  --ring: var(--brand-accent);
 
-  --brand-emerald: #3d8f6f;
-  --brand-emerald-bright: #5fbf98;
-  --brand-gold: #e5b83b;
-  --brand-gold-raw: #d4a017;
-
-  --glass-bg: rgba(17, 21, 28, 0.68);
-  --glass-bg-elevated: rgba(22, 27, 35, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bg: var(--surface);
+  --glass-bg-elevated: rgba(18, 23, 34, 0.88);
+  --glass-border: var(--brand-border);
   --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 44px rgba(0, 0, 0, 0.45);
-  --ambient-glow-1: rgba(61, 143, 111, 0.16);
-  --ambient-glow-2: rgba(212, 160, 23, 0.10);
+  --ambient-glow-1: rgba(255, 106, 0, 0.14);
+  --ambient-glow-2: rgba(255, 190, 11, 0.09);
 }
 
 html[lang="fa-AF"] {
@@ -130,6 +143,13 @@ html[lang="fa-AF"] {
     @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
     font-family: var(--font-app-sans);
   }
+}
+
+.brand-text-gradient {
+  background-image: var(--brand-text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .glass-panel {
