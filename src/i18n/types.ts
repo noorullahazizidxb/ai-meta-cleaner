@@ -31,6 +31,7 @@ export interface Dictionary {
   hero: {
     privacyBadge: string;
     title: string;
+    titleHighlight: string;
     subtitle: string;
   };
   dropzone: {

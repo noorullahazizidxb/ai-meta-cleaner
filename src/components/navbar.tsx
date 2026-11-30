@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Languages, MessageSquare, Moon, Sun } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { useT } from "@/i18n/provider";
@@ -26,24 +27,9 @@ export function Navbar({ onOpenFeedback }: NavbarProps) {
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <a
           href="#top"
-          className="flex min-h-11 items-center gap-3 rounded-xl px-1.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="flex min-h-11 min-w-0 items-center rounded-xl px-1.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.svg"
-            alt=""
-            width={34}
-            height={34}
-            className="size-[34px] shrink-0 rounded-[10px] shadow-sm"
-          />
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
-              {t.meta.appName}
-            </span>
-            <span className="hidden text-[11px] leading-tight text-muted-foreground sm:block">
-              {t.meta.brandName}
-            </span>
-          </div>
+          <BrandLogo variant="header" mobileLabel={t.meta.appName} />
         </a>
 
         <nav

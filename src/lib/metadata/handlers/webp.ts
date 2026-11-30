@@ -8,7 +8,7 @@ import {
   writeUint32LE,
 } from "../bytes";
 import { detectFormat } from "../detect-format";
-import { createMetadataEntry } from "../entry";
+import { createMetadataEntry, createTrailingDataEntry } from "../entry";
 import { CorruptImageError } from "../errors";
 import { parseExifSummary } from "../exif";
 import type { FormatHandler, MetadataEntry, StripOptions, StripResult } from "../types";
@@ -148,6 +148,18 @@ function parseWebpChunks(bytes: Uint8Array): ParsedWebpChunk[] {
     const nextOffset = Math.min(dataEnd + pad, riffEnd);
     chunks.push(classifyWebpChunk(fourcc, payload, nextOffset - offset));
     offset = nextOffset;
+  }
+
+  if (riffEnd < bytes.length) {
+    const trailing = bytes.subarray(riffEnd);
+    chunks.push({
+      fourcc: "__TRAILING__",
+      payload: trailing,
+      totalBytes: trailing.length,
+      keepAlways: false,
+      keepWhenKeepIcc: false,
+      entry: createTrailingDataEntry("Trailing data after RIFF", trailing),
+    });
   }
 
   return chunks;

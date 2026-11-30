@@ -83,7 +83,7 @@ function EntryRow({
       className={cn(
         "rounded-2xl border p-3.5 transition-colors",
         entry.aiSignal && variant === "before"
-          ? "border-amber-500/45 bg-amber-500/10 dark:border-amber-400/35 dark:bg-amber-400/10"
+          ? "border-rose-500/40 bg-rose-500/10 dark:border-rose-400/35 dark:bg-rose-400/10"
           : "border-border/80 bg-background/50"
       )}
     >
@@ -98,13 +98,13 @@ function EntryRow({
             </code>
           ) : null}
           {entry.aiSignal && variant === "before" ? (
-            <Badge className="gap-1 rounded-md border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+            <Badge className="gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-rose-800 dark:text-rose-200">
               <ShieldAlert className="size-3" aria-hidden="true" />
               <span>{t.inspector.aiSignalTag}</span>
             </Badge>
           ) : null}
           {variant === "after" ? (
-            <Badge className="gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
+            <Badge className="gap-1 rounded-md border border-emerald-600/35 bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
               <ShieldCheck className="size-3" aria-hidden="true" />
               <span>{t.inspector.keptTag}</span>
             </Badge>
@@ -116,7 +116,7 @@ function EntryRow({
       </div>
 
       {entry.aiReason && variant === "before" ? (
-        <p className="mt-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+        <p className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
           {t.inspector.aiReasonPrefix} {entry.aiReason}
         </p>
       ) : null}
@@ -253,7 +253,7 @@ function InspectorTabs({ item }: { item: ProcessedFileItem }) {
 
         <TabsContent value="after" className="mt-0 space-y-4">
           {item.reencoded ? (
-            <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+            <div className="rounded-2xl border border-sky-500/35 bg-sky-500/10 p-3.5 text-xs font-medium text-sky-900 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-200">
               {t.inspector.reencodedAfterNote}
             </div>
           ) : null}

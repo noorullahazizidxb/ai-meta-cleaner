@@ -12,7 +12,7 @@ import {
   startsWithBytes,
 } from "../bytes";
 import { detectFormat } from "../detect-format";
-import { createMetadataEntry } from "../entry";
+import { createMetadataEntry, createTrailingDataEntry } from "../entry";
 import { CorruptImageError } from "../errors";
 import { parseExifSummary } from "../exif";
 import type { FormatHandler, MetadataEntry, StripOptions, StripResult } from "../types";
@@ -319,6 +319,17 @@ function parsePngChunks(bytes: Uint8Array): ParsedPngChunk[] {
 
   if (!sawIend) {
     throw new CorruptImageError("Truncated PNG image (missing IEND)");
+  }
+
+  if (offset < bytes.length) {
+    const trailing = bytes.subarray(offset);
+    chunks.push({
+      type: "__TRAILING__",
+      raw: trailing,
+      keepAlways: false,
+      keepWhenKeepIcc: false,
+      entry: createTrailingDataEntry("Trailing data after IEND", trailing),
+    });
   }
 
   return chunks;

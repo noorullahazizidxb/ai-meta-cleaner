@@ -6,7 +6,7 @@ import {
   readUint16BE,
 } from "../bytes";
 import { detectFormat } from "../detect-format";
-import { createMetadataEntry } from "../entry";
+import { createMetadataEntry, createTrailingDataEntry } from "../entry";
 import { CorruptImageError } from "../errors";
 import { parseExifSummary } from "../exif";
 import type { FormatHandler, MetadataEntry, StripOptions, StripResult } from "../types";
@@ -192,10 +192,36 @@ function classifySegment(
   return { raw: rawSegment, keepAlways: true, keepWhenKeepIcc: true };
 }
 
-function parseJpegSegments(bytes: Uint8Array): {
-  segments: ParsedJpegSegment[];
-  tail: Uint8Array;
-} {
+function scanEntropyData(bytes: Uint8Array, startOffset: number): number {
+  let offset = startOffset;
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) {
+      offset++;
+      continue;
+    }
+
+    const markerStart = offset;
+    while (offset < bytes.length && bytes[offset] === 0xff) {
+      offset++;
+    }
+    if (offset >= bytes.length) {
+      throw new CorruptImageError("Truncated JPEG entropy stream (missing EOI)");
+    }
+
+    const nextByte = bytes[offset] ?? 0;
+    // Stuffed 0xFF byte (0x00) and restart markers (RST0-RST7) stay inside the scan
+    if (nextByte === 0x00 || (nextByte >= 0xd0 && nextByte <= 0xd7)) {
+      offset++;
+      continue;
+    }
+
+    return markerStart;
+  }
+
+  throw new CorruptImageError("Truncated JPEG image (missing EOI)");
+}
+
+function parseJpegSegments(bytes: Uint8Array): ParsedJpegSegment[] {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
     throw new CorruptImageError("Invalid JPEG header (missing SOI)");
   }
@@ -205,6 +231,8 @@ function parseJpegSegments(bytes: Uint8Array): {
   ];
 
   let offset = 2;
+  let sawEoi = false;
+
   while (offset < bytes.length) {
     const markerStart = offset;
     if (bytes[offset] !== 0xff) {
@@ -224,13 +252,14 @@ function parseJpegSegments(bytes: Uint8Array): {
       throw new CorruptImageError(`Unexpected stuffed byte 0x00 at offset ${offset}`);
     }
 
-    // Start of Scan: copy rest of stream verbatim
-    if (marker === 0xda) {
-      return { segments, tail: bytes.subarray(markerStart) };
-    }
-
     if (marker === 0xd9) {
-      return { segments, tail: bytes.subarray(markerStart) };
+      segments.push({
+        raw: bytes.subarray(markerStart, offset),
+        keepAlways: true,
+        keepWhenKeepIcc: true,
+      });
+      sawEoi = true;
+      break;
     }
 
     if (isStandaloneMarker(marker)) {
@@ -254,11 +283,46 @@ function parseJpegSegments(bytes: Uint8Array): {
 
     const payload = bytes.subarray(offset + 2, offset + segLen);
     const rawSegment = bytes.subarray(markerStart, offset + segLen);
+
+    if (marker === 0xda) {
+      segments.push({
+        raw: rawSegment,
+        keepAlways: true,
+        keepWhenKeepIcc: true,
+      });
+      offset += segLen;
+
+      const entropyEnd = scanEntropyData(bytes, offset);
+      if (entropyEnd > offset) {
+        segments.push({
+          raw: bytes.subarray(offset, entropyEnd),
+          keepAlways: true,
+          keepWhenKeepIcc: true,
+        });
+      }
+      offset = entropyEnd;
+      continue;
+    }
+
     segments.push(classifySegment(marker, payload, rawSegment));
     offset += segLen;
   }
 
-  throw new CorruptImageError("Truncated JPEG image (missing SOS/EOI)");
+  if (!sawEoi) {
+    throw new CorruptImageError("Truncated JPEG image (missing EOI)");
+  }
+
+  if (offset < bytes.length) {
+    const trailing = bytes.subarray(offset);
+    segments.push({
+      raw: trailing,
+      keepAlways: false,
+      keepWhenKeepIcc: false,
+      entry: createTrailingDataEntry("Trailing data after EOI", trailing),
+    });
+  }
+
+  return segments;
 }
 
 export const jpegHandler: FormatHandler = {
@@ -269,7 +333,7 @@ export const jpegHandler: FormatHandler = {
   },
 
   inspect(bytes: Uint8Array): MetadataEntry[] {
-    const { segments } = parseJpegSegments(bytes);
+    const segments = parseJpegSegments(bytes);
     const entries: MetadataEntry[] = [];
     for (const seg of segments) {
       if (seg.entry) {
@@ -280,7 +344,7 @@ export const jpegHandler: FormatHandler = {
   },
 
   strip(bytes: Uint8Array, opts: StripOptions): StripResult {
-    const { segments, tail } = parseJpegSegments(bytes);
+    const segments = parseJpegSegments(bytes);
     const keptChunks: Uint8Array[] = [];
     const removed: MetadataEntry[] = [];
     const kept: MetadataEntry[] = [];
@@ -298,7 +362,6 @@ export const jpegHandler: FormatHandler = {
       }
     }
 
-    keptChunks.push(tail);
     return {
       bytes: concat(keptChunks),
       removed,

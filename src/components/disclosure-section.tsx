@@ -19,10 +19,10 @@ export function DisclosureSection() {
       </h2>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-4">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/8 p-4 dark:border-rose-400/25 dark:bg-rose-400/8">
           <div className="flex items-start gap-3">
             <AlertCircle
-              className="mt-0.5 size-5 shrink-0 text-[var(--brand-gold)]"
+              className="mt-0.5 size-5 shrink-0 text-rose-600 dark:text-rose-400"
               aria-hidden="true"
             />
             <div className="space-y-1.5">

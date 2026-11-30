@@ -27,6 +27,18 @@ import { buildCleanFilename, isSupportedImageFile } from "@/lib/filename";
 import { getMimeTypeForFormat } from "@/lib/reencode";
 import type { ProcessedFileItem } from "@/types/cleaner";
 
+function renderHighlightedTitle(title: string, highlight: string): React.ReactNode {
+  const index = highlight ? title.indexOf(highlight) : -1;
+  if (index === -1) return title;
+  return (
+    <>
+      {title.slice(0, index)}
+      <span className="brand-text-gradient">{highlight}</span>
+      {title.slice(index + highlight.length)}
+    </>
+  );
+}
+
 function triggerDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -439,7 +451,7 @@ export function MetaCleanerApp() {
           </div>
 
           <h1 className="text-balance text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-            {t.hero.title}
+            {renderHighlightedTitle(t.hero.title, t.hero.titleHighlight)}
           </h1>
 
           <p className="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
