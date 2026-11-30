@@ -1,4 +1,11 @@
 import { z } from "zod";
+import type {
+  RecaptchaAssessmentResult,
+  RecaptchaConfig,
+  RecaptchaFailureReason,
+} from "@/lib/recaptcha-enterprise";
+
+export const FEEDBACK_RECAPTCHA_ACTION = "feedback";
 
 export const feedbackPayloadSchema = z.object({
   email: z
@@ -14,6 +21,7 @@ export const feedbackPayloadSchema = z.object({
     .min(5, "Message must be at least 5 characters")
     .max(2000, "Message must be at most 2000 characters"),
   recaptchaToken: z.string().trim().optional(),
+  action: z.string().trim().optional(),
 });
 
 export type FeedbackPayload = z.infer<typeof feedbackPayloadSchema>;
@@ -50,49 +58,23 @@ export class InMemoryRateLimiter {
   }
 }
 
-export interface RecaptchaVerifyResult {
-  success: boolean;
-  score?: number;
-}
-
-export type VerifyRecaptchaFn = (
-  token: string,
-  secretKey: string
-) => Promise<RecaptchaVerifyResult>;
-
-export async function verifyRecaptchaToken(
-  token: string,
-  secretKey: string
-): Promise<RecaptchaVerifyResult> {
-  const body = new URLSearchParams({
-    secret: secretKey,
-    response: token,
-  });
-
-  const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: body.toString(),
-  });
-
-  if (!response.ok) {
-    return { success: false };
-  }
-
-  const data = (await response.json()) as { success?: boolean; score?: number };
-  return {
-    success: Boolean(data.success),
-    score: typeof data.score === "number" ? data.score : undefined,
-  };
-}
+export type VerifyRecaptchaFn = (input: {
+  token: string;
+  config: RecaptchaConfig;
+  expectedAction: string;
+}) => Promise<RecaptchaAssessmentResult>;
 
 export interface FeedbackHandlerDeps {
   nodeEnv: string | undefined;
-  recaptchaSecretKey: string | undefined;
+  recaptchaConfig: RecaptchaConfig | undefined;
   clientIp: string;
   rateLimiter: InMemoryRateLimiter;
   verifyRecaptcha: VerifyRecaptchaFn;
-  onLogFeedback: (entry: { email: string | null; message: string }) => void;
+  onLogFeedback: (entry: {
+    email: string | null;
+    message: string;
+    score?: number;
+  }) => void;
 }
 
 export interface FeedbackHandlerOutcome {
@@ -100,14 +82,19 @@ export interface FeedbackHandlerOutcome {
   body: {
     ok: boolean;
     error?: string;
+    reason?: RecaptchaFailureReason;
   };
 }
 
+/**
+ * Pure request processor for feedback submissions.
+ * Enforces production config gating, IP rate limiting, Zod validation, and reCAPTCHA Enterprise verification.
+ */
 export async function processFeedbackRequest(
   rawBody: unknown,
   deps: FeedbackHandlerDeps
 ): Promise<FeedbackHandlerOutcome> {
-  if (!deps.recaptchaSecretKey && deps.nodeEnv === "production") {
+  if (!deps.recaptchaConfig && deps.nodeEnv === "production") {
     return {
       status: 503,
       body: { ok: false, error: "Feedback disabled" },
@@ -131,7 +118,8 @@ export async function processFeedbackRequest(
     };
   }
 
-  if (deps.recaptchaSecretKey) {
+  let verificationScore: number | undefined;
+  if (deps.recaptchaConfig) {
     const token = parsed.data.recaptchaToken;
     if (!token) {
       return {
@@ -140,32 +128,54 @@ export async function processFeedbackRequest(
       };
     }
 
-    let verification: RecaptchaVerifyResult;
+    let verification: RecaptchaAssessmentResult;
     try {
-      verification = await deps.verifyRecaptcha(token, deps.recaptchaSecretKey);
+      verification = await deps.verifyRecaptcha({
+        token,
+        config: deps.recaptchaConfig,
+        expectedAction: FEEDBACK_RECAPTCHA_ACTION,
+      });
     } catch {
       return {
         status: 502,
-        body: { ok: false, error: "Verification service unreachable." },
+        body: {
+          ok: false,
+          error: "Verification service unreachable.",
+          reason: "upstream_error",
+        },
       };
     }
 
-    if (
-      !verification.success ||
-      typeof verification.score !== "number" ||
-      verification.score < 0.5
-    ) {
+    if (!verification.ok) {
+      if (verification.reason === "upstream_error") {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error: "Verification service unreachable.",
+            reason: "upstream_error",
+          },
+        };
+      }
+
       return {
         status: 403,
-        body: { ok: false, error: "Verification failed." },
+        body: {
+          ok: false,
+          error: "Verification failed.",
+          reason: verification.reason ?? "invalid_token",
+        },
       };
     }
+
+    verificationScore = verification.score;
   }
 
   const cleanEmail = parsed.data.email ? parsed.data.email : null;
   deps.onLogFeedback({
     email: cleanEmail,
     message: parsed.data.message,
+    ...(verificationScore !== undefined ? { score: verificationScore } : {}),
   });
 
   return {

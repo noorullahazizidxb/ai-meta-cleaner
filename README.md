@@ -68,6 +68,8 @@ Copy `.env.example` to `.env.local` and configure as needed (all integrations ar
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical base URL (defaults to `https://ai-meta-cleaner.devminds.net`) |
 | `NEXT_PUBLIC_GA_ID` | Optional Google Analytics 4 measurement ID (`G-...`) |
-| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Optional Google reCAPTCHA v3 site key for the feedback dialog |
-| `RECAPTCHA_SECRET_KEY` | Optional Google reCAPTCHA v3 secret key for `/api/feedback` (required in production for feedback) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Optional Google reCAPTCHA Enterprise site key for the feedback dialog & assessment |
+| `RECAPTCHA_PROJECT_ID` | Optional Google Cloud project ID for reCAPTCHA Enterprise assessments (required in production for feedback) |
+| `RECAPTCHA_ENTERPRISE_API_KEY` | Optional Google reCAPTCHA Enterprise API key for `/api/feedback` (required in production for feedback) |
+| `RECAPTCHA_MIN_SCORE` | Optional minimum reCAPTCHA Enterprise risk score threshold (`0`–`1`, defaults to `0.5`) |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional Google Search Console verification token |
