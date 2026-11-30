@@ -415,9 +415,10 @@ export function MetaCleanerApp() {
     (f) => (f.status === "ready" || f.status === "error") && f.format !== "unknown"
   );
   const hasCleanedFiles = files.some((f) => f.status === "cleaned");
+  const isCleaning =
+    isBatchCleaning || files.some((f) => f.status === "cleaning");
   const isAnyBusy =
-    isBatchCleaning ||
-    files.some((f) => f.status === "inspecting" || f.status === "cleaning");
+    isCleaning || files.some((f) => f.status === "inspecting");
   const cleanedCount = files.filter((f) => f.status === "cleaned").length;
   const progressValue =
     files.length > 0 ? Math.round((cleanedCount / files.length) * 100) : 0;
@@ -474,6 +475,7 @@ export function MetaCleanerApp() {
               hasCleanableFiles={hasCleanableFiles}
               hasCleanedFiles={hasCleanedFiles}
               isBusy={isAnyBusy}
+              isCleaning={isCleaning}
               onCleanAll={() => void handleCleanAll()}
               onDownloadZip={() => void handleDownloadZip()}
               onClearAll={handleClearAll}
@@ -515,6 +517,7 @@ export function MetaCleanerApp() {
             hasCleanableFiles={false}
             hasCleanedFiles={false}
             isBusy={false}
+            isCleaning={false}
             onCleanAll={() => {}}
             onDownloadZip={() => {}}
             onClearAll={() => {}}

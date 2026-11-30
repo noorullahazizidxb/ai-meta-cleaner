@@ -1,5 +1,5 @@
 import type { ImageFormat, MetadataEntry } from "@/lib/metadata";
-import type { ProcessorErrorCode } from "@/workers/metadata.worker";
+import type { ProcessorErrorCode } from "@/lib/processor";
 
 export type FileStatus = "inspecting" | "ready" | "cleaning" | "cleaned" | "error";
 

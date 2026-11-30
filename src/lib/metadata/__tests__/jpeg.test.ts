@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { CorruptImageError, inspectImage, stripImage } from "../index";
-import { executeClean } from "../../../workers/metadata.worker";
+import { executeClean } from "../../processor";
 
 const FIXTURE_PATH = path.resolve(__dirname, "fixtures/ai-firefly.jpg");
 
