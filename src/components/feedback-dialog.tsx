@@ -12,69 +12,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useT } from "@/i18n/provider";
+import {
+  executeRecaptcha,
+  loadRecaptchaEnterprise,
+} from "@/lib/recaptcha-client";
 
 interface FeedbackDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready: (cb: () => void) => void;
-      execute: (
-        siteKey: string,
-        options: { action: string }
-      ) => Promise<string>;
-    };
-  }
-}
-
 const RECAPTCHA_SITE_KEY =
   process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() || undefined;
-
-function loadRecaptchaScript(siteKey: string): Promise<void> {
-  if (typeof window === "undefined") return Promise.resolve();
-  if (window.grecaptcha) return Promise.resolve();
-
-  const existing = document.querySelector<HTMLScriptElement>(
-    'script[data-amc-recaptcha="true"]'
-  );
-  if (existing) {
-    return new Promise((resolve) => {
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => resolve(), { once: true });
-    });
-  }
-
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(
-      siteKey
-    )}`;
-    script.async = true;
-    script.defer = true;
-    script.dataset.amcRecaptcha = "true";
-    script.onload = () => resolve();
-    script.onerror = () => resolve();
-    document.head.appendChild(script);
-  });
-}
-
-async function getRecaptchaToken(siteKey: string): Promise<string | undefined> {
-  await loadRecaptchaScript(siteKey);
-  const grecaptcha = window.grecaptcha;
-  if (!grecaptcha) return undefined;
-
-  return new Promise((resolve) => {
-    grecaptcha.ready(() => {
-      grecaptcha
-        .execute(siteKey, { action: "feedback" })
-        .then((token) => resolve(token))
-        .catch(() => resolve(undefined));
-    });
-  });
-}
+const FEEDBACK_ACTION = "feedback";
 
 export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   const { t } = useT();
@@ -85,7 +35,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
 
   React.useEffect(() => {
     if (open && RECAPTCHA_SITE_KEY) {
-      void loadRecaptchaScript(RECAPTCHA_SITE_KEY);
+      void loadRecaptchaEnterprise(RECAPTCHA_SITE_KEY);
     }
   }, [open]);
 
@@ -102,7 +52,10 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
     try {
       let recaptchaToken: string | undefined;
       if (RECAPTCHA_SITE_KEY) {
-        recaptchaToken = await getRecaptchaToken(RECAPTCHA_SITE_KEY);
+        recaptchaToken = await executeRecaptcha(
+          RECAPTCHA_SITE_KEY,
+          FEEDBACK_ACTION
+        );
       }
 
       const response = await fetch("/api/feedback", {
@@ -112,6 +65,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
           email: email.trim(),
           message: message.trim(),
           recaptchaToken,
+          ...(RECAPTCHA_SITE_KEY ? { action: FEEDBACK_ACTION } : {}),
         }),
       });
 

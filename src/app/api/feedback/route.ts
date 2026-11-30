@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
+import { InMemoryRateLimiter, processFeedbackRequest } from "@/lib/feedback";
 import {
-  InMemoryRateLimiter,
-  processFeedbackRequest,
-  verifyRecaptchaToken,
-} from "@/lib/feedback";
+  createAssessment,
+  getRecaptchaConfig,
+} from "@/lib/recaptcha-enterprise";
 
 const globalRateLimiter = new InMemoryRateLimiter(5, 60_000);
 
@@ -29,21 +29,41 @@ export async function POST(request: Request) {
     );
   }
 
+  const recaptchaConfig = getRecaptchaConfig();
+
   const outcome = await processFeedbackRequest(rawBody, {
     nodeEnv: process.env.NODE_ENV,
-    recaptchaSecretKey: process.env.RECAPTCHA_SECRET_KEY?.trim() || undefined,
+    recaptchaConfig,
     clientIp: getClientIp(request),
     rateLimiter: globalRateLimiter,
-    verifyRecaptcha: verifyRecaptchaToken,
+    verifyRecaptcha: ({ token, config, expectedAction }) =>
+      createAssessment({
+        token,
+        siteKey: config.siteKey,
+        expectedAction,
+        projectId: config.projectId,
+        apiKey: config.apiKey,
+        minScore: config.minScore,
+      }),
     onLogFeedback: (entry) => {
       console.info("[feedback]", {
         hasEmail: Boolean(entry.email),
         email: entry.email,
+        emailLength: entry.email ? entry.email.length : 0,
+        messageLength: entry.message.length,
         message: entry.message,
+        score: entry.score ?? null,
         receivedAt: new Date().toISOString(),
       });
     },
   });
+
+  if (outcome.status === 403 || outcome.status === 502) {
+    console.warn("[feedback] verification failed", {
+      status: outcome.status,
+      reason: outcome.body.reason ?? "unknown",
+    });
+  }
 
   return NextResponse.json(outcome.body, { status: outcome.status });
 }
