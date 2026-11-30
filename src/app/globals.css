@@ -1,26 +1,155 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-app-sans);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --font-heading: var(--font-app-sans);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-emerald-bright: var(--brand-emerald-bright);
+  --color-brand-gold: var(--brand-gold);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --font-system-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-app-sans: var(--font-system-sans);
+
+  /* Light mode — Apple HIG neutral + DevMinds emerald/gold (WCAG AA checked) */
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  --card: rgba(255, 255, 255, 0.78);
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  /* #276e53 on #f5f5f7 and with #ffffff text achieves > 5.8:1 contrast */
+  --primary: #276e53;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(29, 29, 31, 0.06);
+  --secondary-foreground: #1d1d1f;
+  --muted: rgba(29, 29, 31, 0.055);
+  --muted-foreground: #52525b;
+  --accent: rgba(61, 143, 111, 0.12);
+  --accent-foreground: #1f5c45;
+  --destructive: #c42b1c;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.12);
+  --ring: #276e53;
+  --radius: 1rem;
+
+  --brand-emerald: #3d8f6f;
+  --brand-emerald-bright: #276e53;
+  --brand-gold: #946b00;
+  --brand-gold-raw: #d4a017;
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.06);
+  --ambient-glow-1: rgba(61, 143, 111, 0.12);
+  --ambient-glow-2: rgba(212, 160, 23, 0.09);
+}
+
+.dark {
+  /* Dark mode — DevMinds Void + Apple vibrancy */
+  --background: #07090c;
+  --foreground: #f4f6f8;
+  --card: rgba(18, 22, 28, 0.72);
+  --card-foreground: #f4f6f8;
+  --popover: #11151b;
+  --popover-foreground: #f4f6f8;
+  /* #5fbf98 on #07090c is > 9:1; dark #07090c text on #5fbf98 button is > 8.5:1 */
+  --primary: #5fbf98;
+  --primary-foreground: #07090c;
+  --secondary: rgba(244, 246, 248, 0.08);
+  --secondary-foreground: #f4f6f8;
+  --muted: rgba(244, 246, 248, 0.06);
+  --muted-foreground: #9ca3af;
+  --accent: rgba(95, 191, 152, 0.14);
+  --accent-foreground: #7ed4b2;
+  --destructive: #f87171;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #5fbf98;
+
+  --brand-emerald: #3d8f6f;
+  --brand-emerald-bright: #5fbf98;
+  --brand-gold: #e5b83b;
+  --brand-gold-raw: #d4a017;
+
+  --glass-bg: rgba(17, 21, 28, 0.68);
+  --glass-bg-elevated: rgba(22, 27, 35, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 44px rgba(0, 0, 0, 0.45);
+  --ambient-glow-1: rgba(61, 143, 111, 0.16);
+  --ambient-glow-2: rgba(212, 160, 23, 0.10);
+}
+
+html[lang="fa-AF"] {
+  --font-app-sans: var(--font-vazirmatn), var(--font-system-sans);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    font-family: var(--font-app-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
+    font-family: var(--font-app-sans);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.glass-panel-elevated {
+  background: var(--glass-bg-elevated);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

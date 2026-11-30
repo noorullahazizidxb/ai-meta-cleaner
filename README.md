@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Meta Cleaner — by DevMinds
 
-## Getting Started
+A 100% client-side privacy utility for inspecting and stripping AI-generation provenance tags and hidden metadata from images directly inside your browser.
 
-First, run the development server:
+## Privacy Guarantee
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Zero uploads**: All binary parsing, metadata inspection, lossless container stripping, canvas re-encoding, and ZIP packaging run locally on your device.
+- **No metadata telemetry**: Optional GA4 integration (disabled unless `NEXT_PUBLIC_GA_ID` is configured) records only anonymous event counts (`files_added`, `clean_completed`) — never filenames, image dimensions, or metadata contents.
+
+## Architecture
+
+```text
++-------------------------------------------------------------------+
+| Browser UI (Next.js App Router · React · Motion · Tailwind v4)    |
+|  - DropZone (drag/drop, file picker, clipboard paste)             |
+|  - OptionsToolbar (Keep ICC, Re-encode fallback, ZIP via JSZip)   |
+|  - MetadataInspector Sheet (Before/After grouped tags, AI signals)|
+|  - I18nProvider (EN LTR / Dari fa-AF RTL) + ThemeProvider         |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| useMetadataProcessor Hook                                         |
+|  - Dedicated Web Worker (src/workers/metadata.worker.ts)          |
+|  - Automatic main-thread fallback if Worker/OffscreenCanvas N/A   |
++----------------+----------------------------------+---------------+
+                 |                                  |
+                 v                                  v
++----------------------------------+  +-----------------------------+
+| Metadata Engine (src/lib/metadata) | | Re-encode Strategy          |
+|  - JPEG / PNG / WebP lossless    | | (src/lib/reencode.ts)       |
+|  - AVIF / HEIC inspection        | |  - createImageBitmap        |
+|  - EXIF, XMP, IPTC, C2PA, SD/Comfy| |  - OffscreenCanvas / Canvas |
++----------------------------------+  +-----------------------------+
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Supported Formats
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Format | Processing Mode | What Is Removed | Notes |
+| --- | --- | --- | --- |
+| **JPEG** | Lossless byte-level strip | EXIF (APP1), XMP & Extended XMP, IPTC (APP13), C2PA / JUMBF (APP11), COM comments, unknown APPn | Preserves JFIF/Adobe markers and optional ICC profile |
+| **PNG** | Lossless chunk-level strip | `tEXt` / `zTXt` / `iTXt` (Stable Diffusion parameters, ComfyUI JSON, XMP), `eXIf`, `C2PA` / `caBX`, non-essential chunks | Preserves `IHDR`, `PLTE`, `tRNS`, `IDAT`, `IEND`, and optional `iCCP` |
+| **WebP** | Lossless RIFF chunk strip | `EXIF`, `XMP`, `C2PA` chunks; updates `VP8X` flags | Preserves animation, alpha, bitstream, and optional `ICCP` |
+| **AVIF** | Inspect + Re-encode fallback | Inspects EXIF, XMP, C2PA/JUMBF boxes; re-encode outputs lossless PNG | Clearly labeled as re-encoded |
+| **HEIC** | Inspect + Re-encode fallback | Inspects EXIF, XMP, C2PA/JUMBF boxes; re-encode outputs lossless PNG | Browser HEIC decoding depends on OS/browser codec support |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Known Limitations & Responsible Use
 
-## Learn More
+- **Invisible pixel watermarks cannot be removed**: Watermarks embedded directly into pixel values (such as Google SynthID, Meta Video Seal, or Digimarc) survive metadata stripping and re-encoding. AI detectors may still classify the image.
+- **Ethical use**: Do not use this tool to misrepresent AI-generated media as authentic photography, evade platform disclosure policies, or violate laws or terms of service. Use it for legitimate privacy hygiene (removing prompts, workflows, GPS coordinates, and device metadata before sharing).
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run dev        # Start local Next.js dev server
+npm run lint       # Run ESLint
+npm run typecheck  # Run TypeScript type checking (tsc --noEmit)
+npm test           # Run Vitest unit tests
+npm run build      # Production build
+npm run start      # Serve production build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment Variables
 
-## Deploy on Vercel
+Copy `.env.example` to `.env.local` and configure as needed (all integrations are optional and env-gated):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical base URL (defaults to `https://ai-meta-cleaner.devminds.net`) |
+| `NEXT_PUBLIC_GA_ID` | Optional Google Analytics 4 measurement ID (`G-...`) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Optional Google reCAPTCHA v3 site key for the feedback dialog |
+| `RECAPTCHA_SECRET_KEY` | Optional Google reCAPTCHA v3 secret key for `/api/feedback` (required in production for feedback) |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional Google Search Console verification token |
