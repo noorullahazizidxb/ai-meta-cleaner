@@ -210,6 +210,8 @@ export const en = {
     noorLink: "Noor by DevMinds",
     privacySummary: "100% client-side · Zero uploads",
     feedbackLink: "Send feedback",
+    moreFromDevMinds: "More from DevMinds",
+    opensInNewTab: "(opens in a new tab)",
   },
   announcements: {
     filesAdded: "{count} file(s) added for inspection.",

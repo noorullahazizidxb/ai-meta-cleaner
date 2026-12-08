@@ -20,9 +20,15 @@ interface ThemeSwappedImgProps {
   height: number;
   alt: string;
   className?: string;
+  /** Defer below-the-fold images (e.g. footer icons) so they never compete with the hero. */
+  lazy?: boolean;
 }
 
-function ThemeSwappedImg({
+/**
+ * Renders both theme variants and lets the `.dark` class (set pre-hydration by
+ * THEME_INIT_SCRIPT) pick one with CSS, so the right asset shows on first paint.
+ */
+export function ThemeSwappedImg({
   lightSrc,
   darkSrc,
   lightWidth,
@@ -30,7 +36,10 @@ function ThemeSwappedImg({
   height,
   alt,
   className,
+  lazy = false,
 }: ThemeSwappedImgProps) {
+  const loading = lazy ? "lazy" : undefined;
+  const decoding = lazy ? "async" : undefined;
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -39,6 +48,8 @@ function ThemeSwappedImg({
         alt={alt}
         width={lightWidth}
         height={height}
+        loading={loading}
+        decoding={decoding}
         className={cn("block dark:hidden", className)}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -47,6 +58,8 @@ function ThemeSwappedImg({
         alt={alt}
         width={darkWidth}
         height={height}
+        loading={loading}
+        decoding={decoding}
         className={cn("hidden dark:block", className)}
       />
     </>
