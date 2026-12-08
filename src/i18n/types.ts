@@ -153,6 +153,8 @@ export interface Dictionary {
     noorLink: string;
     privacySummary: string;
     feedbackLink: string;
+    moreFromDevMinds: string;
+    opensInNewTab: string;
   };
   announcements: {
     filesAdded: string;

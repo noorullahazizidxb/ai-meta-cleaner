@@ -210,6 +210,8 @@ export const faAF = {
     noorLink: "نور از DevMinds",
     privacySummary: "۱۰۰٪ روی دستگاه · بدون آپلود",
     feedbackLink: "ارسال بازخورد",
+    moreFromDevMinds: "محصولات بیشتر از DevMinds",
+    opensInNewTab: "(در زبانهٔ جدید باز می‌شود)",
   },
   announcements: {
     filesAdded: "{count} فایل برای بررسی اضافه شد.",

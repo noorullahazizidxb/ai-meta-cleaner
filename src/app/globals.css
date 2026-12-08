@@ -168,6 +168,27 @@ html[lang="fa-AF"] {
   backdrop-filter: saturate(180%) blur(24px);
 }
 
+/*
+ * Scroll affordance for the footer's two-row product track below lg: the
+ * inline-end edge fades out so a cut-off tile reads as "more this way".
+ * Flipped for RTL; removed on lg+ where the grid is static and fully visible.
+ */
+.devminds-products-track {
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+
+[dir="rtl"] .devminds-products-track {
+  mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent);
+}
+
+@media (min-width: 64rem) {
+  .devminds-products-track,
+  [dir="rtl"] .devminds-products-track {
+    mask-image: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
